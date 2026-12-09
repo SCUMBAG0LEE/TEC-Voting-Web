@@ -1,6 +1,6 @@
 name = "tec-voting-backend"
 main = "src/index.ts"
-compatibility_date = "2024-02-22"
+compatibility_date = "2024-09-23"
 
 # We need nodejs_compat for node:async_hooks (AsyncLocalStorage) and node:process
 compatibility_flags = [ "nodejs_compat" ]
