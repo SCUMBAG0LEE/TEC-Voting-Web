@@ -4,6 +4,7 @@
   "description": "TEC Online Voting System Backend - Edge-native API exclusively built for Cloudflare Workers using ElysiaJS",
   "type": "module",
   "scripts": {
+    "prepare:wrangler": "bun run scripts/prepare-wrangler.ts",
     "deploy": "wrangler deploy",
     "dev": "wrangler dev",
     "db:push": "drizzle-kit push",

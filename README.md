@@ -139,7 +139,39 @@ TECVotingWeb/
 
 ## 🚀 Production Deployment
 
-### Backend (Cloudflare Workers)
+### Automatic Git Deployment (Cloudflare Workers Builds + Pages Git)
+
+#### Backend (Cloudflare Workers Builds)
+In **Workers & Pages → `tec-voting-backend` → Settings → Builds**, connect your GitHub repository with:
+- **Root directory:** `backend`
+- **Build command:** `bun install && bun run prepare:wrangler`
+- **Deploy command:** `bunx wrangler deploy --config wrangler.deploy.toml`
+- **Non-production branch deploy command (optional):** `bunx wrangler versions upload --config wrangler.deploy.toml`
+- **Build watch paths (Include):** `backend/**`
+- **Build variables:**
+  - `HYPERDRIVE_ID` — your Hyperdrive config ID (`Storage & Databases → Hyperdrive`)
+  - `KV_NAMESPACE_ID` — your KV namespace ID (`Storage & Databases → Workers KV`)
+  - `SKIP_DEPENDENCY_INSTALL` = `true`
+  - `R2_BUCKET_NAME` *(optional, defaults to `tec-storage`)*
+
+`backend/wrangler.toml` sets `keep_vars = true` so production runtime variables and secrets configured in the Cloudflare Dashboard are preserved on every deploy.
+
+#### Frontend (Cloudflare Pages Git)
+In **Workers & Pages → `tec-voting-frontend` → Settings → Build**, connect your GitHub repository with:
+- **Root directory:** `/` *(repo root — required because `frontend/src/api.ts` imports backend types for `tsc -b`)*
+- **Build command:** `cd backend && bun install && cd ../frontend && bun install && bun run build`
+- **Build output directory:** `frontend/dist`
+- **Build watch paths (Include):** `frontend/**` *(and optionally `backend/src/**`)*
+- **Environment variables (Build variables):**
+  - `VITE_API_URL` = `https://voting.yourdomain.com`
+  - `SKIP_DEPENDENCY_INSTALL` = `true`
+  - Optional production captcha keys: `VITE_RECAPTCHA_SITE_KEY`, `VITE_HCAPTCHA_SITE_KEY`, `VITE_TURNSTILE_SITE_KEY`
+
+---
+
+### Manual CLI Deployment (Fallback)
+
+#### Backend (Cloudflare Workers)
 
 1. Make sure to bind your database (Hyperdrive), KV, R2, and routes configurations.
 2. Run deployment:
@@ -149,7 +181,7 @@ TECVotingWeb/
    ```
    *Note: If Wrangler warns that your local file differs from the dashboard configuration, check your local file to ensure you aren't accidentally replacing active production resource IDs with placeholders.*
 
-### Frontend (Cloudflare Pages)
+#### Frontend (Cloudflare Pages)
 
 To compile the React bundle with your production backend API URL without committing it to git, pass the env variable inline to the build command:
 

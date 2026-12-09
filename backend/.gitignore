@@ -17,6 +17,7 @@ uploads/**/*
 
 # Cloudflare Wrangler local state
 .wrangler/
+wrangler.deploy.toml
 
 # SQLite databases (if used locally)
 *.sqlite

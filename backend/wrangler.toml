@@ -5,22 +5,22 @@ compatibility_date = "2024-02-22"
 # We need nodejs_compat for node:async_hooks (AsyncLocalStorage) and node:process
 compatibility_flags = [ "nodejs_compat" ]
 
+# Preserve runtime variables configured in the Cloudflare Dashboard on deploy
+keep_vars = true
+
 # Enable Workers Cache natively (respects Cache-Control headers for static assets)
 [cache]
 enabled = true
 
-[vars]
-NODE_ENV = "production"
-DB_USER = "postgres"
-DB_NAME = "voting"
-JWT_EXPIRES_IN = "24h"
-CORS_ORIGIN = "https://your-frontend-domain.com"
-# Provide placeholder for production JWT secret
-JWT_SECRET = "REPLACE_ME_IN_CLOUDFLARE_DASHBOARD"
+# Runtime variables and secrets (NODE_ENV, DB_USER, DB_NAME, JWT_EXPIRES_IN,
+# CORS_ORIGIN, JWT_SECRET, DATABASE_URL, etc.) are managed in the Cloudflare
+# Dashboard (preserved via keep_vars = true). For local dev, use .env / .dev.vars.
 
 # Cloudflare Hyperdrive
 # You will need to create a Hyperdrive configuration pointing to your Neon database
 # Command: bunx wrangler hyperdrive create tec-db --connection-string="postgres://user:password@endpoint.neon.tech/dbname"
+# During Cloudflare Workers Builds, `bun run prepare:wrangler` generates `wrangler.deploy.toml`
+# by injecting HYPERDRIVE_ID and KV_NAMESPACE_ID from Cloudflare Build variables.
 [[hyperdrive]]
 binding = "HYPERDRIVE"
 id = "YOUR_HYPERDRIVE_ID_HERE"

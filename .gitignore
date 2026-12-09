@@ -25,6 +25,8 @@ dist/
 # Cloudflare Wrangler local state
 .wrangler/
 backend/.wrangler/
+wrangler.deploy.toml
+backend/wrangler.deploy.toml
 
 # Database files
 *.sqlite
